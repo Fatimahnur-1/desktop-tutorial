@@ -1,0 +1,14 @@
+<?php require 'config/koneksi.php'; require 'config/helpers.php';
+$brand = $_GET['brand'] ?? '';
+$sqlq = "SELECT p.*, b.nm_brand, k.nm_kategori, f.path FROM produk p LEFT JOIN brand b ON p.kd_brand=b.kd_brand LEFT JOIN kategori k ON p.kd_kategori=k.kd_kategori LEFT JOIN foto f ON p.kd_foto=f.kd_foto";
+$params=[]; if($brand!==''){ $sqlq.=" WHERE b.nm_brand=?"; $params[]=$brand; } $sqlq.=" ORDER BY p.kd_produk DESC";
+$stmt=$pdo->prepare($sqlq);$stmt->execute($params);$products=$stmt->fetchAll();
+$brands=$pdo->query("SELECT * FROM brand ORDER BY nm_brand")->fetchAll();
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOLEA — Everyday, Elevated</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<header><div class="wrap nav"><a class="logo" href="index.php">SOLEA.</a><nav class="navlinks"><a href="index.php">Shop</a><a href="#koleksi">Collections</a><a href="admin/login.php">Admin</a></nav><a class="cart" href="keranjang.php">Bag (<?=cart_count()?>)</a></div></header>
+<main class="wrap"><section class="hero"><div class="hero-copy"><div class="eyebrow">The everyday sneaker edit</div><h1>Find your<br>next favorite.</h1><p>Kurasi sneakers pilihan untuk langkah yang lebih percaya diri. Clean silhouettes, timeless style, everyday comfort.</p><a class="btn" href="#koleksi">EXPLORE COLLECTION</a></div><img src="https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=1200" alt="Sneakers"></section>
+<div class="section-head" id="koleksi"><div><div class="eyebrow">Curated for you</div><h2>Latest arrivals</h2></div><span class="muted"><?=count($products)?> products</span></div>
+<div class="filters"><a class="<?=!$brand?'active':''?>" href="index.php">All shoes</a><?php foreach($brands as $b):?><a class="<?=$brand===$b['nm_brand']?'active':''?>" href="?brand=<?=urlencode($b['nm_brand'])?>"><?=e($b['nm_brand'])?></a><?php endforeach;?></div>
+<div class="grid"><?php foreach($products as $p):?><article class="product"><a class="product-img" href="detail.php?id=<?=$p['kd_produk']?>"><img src="<?=e($p['path'] ?: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800')?>" alt="<?=e($p['nama_produk'])?>"></a><div class="brand"><?=e($p['nm_brand'])?> · <?=e($p['nm_kategori'])?></div><h3><a href="detail.php?id=<?=$p['kd_produk']?>"><?=e($p['nama_produk'])?></a></h3><div class="price"><?=rupiah($p['harga_jual'])?></div><div class="stock">Size <?=e($pdo->query("SELECT nm_ukuran FROM ukuran WHERE kd_ukuran=".(int)$p['kd_ukuran'])->fetchColumn())?> · <?= (int)$p['stok']?> in stock</div></article><?php endforeach;?></div></main>
+<footer><div class="wrap">SOLEA. — Thoughtful sneakers for every day.</div></footer></body></html>
